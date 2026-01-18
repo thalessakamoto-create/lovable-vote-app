@@ -1,0 +1,40 @@
+.welcome-container {
+  text-align: center;
+  padding: 20px;
+  
+  h1 {
+    color: var(--ion-color-primary);
+    margin-bottom: 20px;
+  }
+  
+  p {
+    color: var(--ion-color-medium);
+    font-size: 16px;
+    line-height: 1.5;
+  }
+}
+
+.input-section {
+  max-width: 500px;
+  margin: 40px auto;
+}
+
+ion-card {
+  margin: 20px 0;
+  text-align: left;
+  
+  ion-card-content {
+    p {
+      margin: 10px 0;
+      padding-left: 10px;
+      position: relative;
+      
+      &:before {
+        content: "•";
+        position: absolute;
+        left: 0;
+        color: var(--ion-color-primary);
+      }
+    }
+  }
+}

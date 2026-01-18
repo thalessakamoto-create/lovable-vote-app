@@ -1,0 +1,199 @@
+<ion-header>
+  <ion-toolbar color="primary">
+    <ion-buttons slot="start">
+      <ion-back-button defaultHref="/emails"></ion-back-button>
+    </ion-buttons>
+    <ion-title>Votação em Andamento</ion-title>
+  </ion-toolbar>
+</ion-header>
+
+<ion-content class="ion-padding">
+  <div *ngIf="!isVotingComplete">
+    
+    <!-- Status do Backend -->
+    <ion-card class="backend-status-card" [ngClass]="'status-' + backendStatus">
+      <ion-card-content>
+        <div class="backend-status">
+          <ion-icon 
+            [name]="backendStatus === 'online' ? 'checkmark-circle' : (backendStatus === 'checking' ? 'sync' : 'close-circle')"
+            [color]="backendStatus === 'online' ? 'success' : (backendStatus === 'checking' ? 'warning' : 'danger')">
+          </ion-icon>
+          <span *ngIf="backendStatus === 'checking'">Verificando servidor de automação...</span>
+          <span *ngIf="backendStatus === 'online'">Servidor Playwright online - Modo Automático disponível</span>
+          <span *ngIf="backendStatus === 'offline'">Servidor offline - Execute o backend primeiro</span>
+          <ion-button *ngIf="backendStatus === 'offline'" fill="clear" size="small" (click)="checkBackendStatus()">
+            <ion-icon name="refresh"></ion-icon>
+            Verificar
+          </ion-button>
+        </div>
+      </ion-card-content>
+    </ion-card>
+
+    <div class="progress-container">
+      <h3>Progresso: {{currentEmailIndex + 1}}/{{totalEmails}}</h3>
+      <ion-progress-bar [value]="progress"></ion-progress-bar>
+      <p class="progress-text">{{progress * 100 | number:'1.0-0'}}% completo</p>
+    </div>
+
+    <ion-card class="current-email-card">
+      <ion-card-header>
+        <ion-card-title>
+          <ion-icon name="mail" color="primary"></ion-icon>
+          Email {{currentEmailIndex + 1}} de {{totalEmails}}
+        </ion-card-title>
+      </ion-card-header>
+      <ion-card-content>
+        <div class="email-display">
+          <span class="email-text">{{currentEmail}}</span>
+        </div>
+        <p class="status-message"><strong>Status:</strong> {{statusMessage}}</p>
+      </ion-card-content>
+    </ion-card>
+
+    <!-- Botões de controle -->
+    <div class="controls" *ngIf="!isVoting">
+      <ion-button 
+        expand="block" 
+        (click)="startVotingProcess()" 
+        [color]="backendStatus === 'online' ? 'success' : 'medium'"
+        [disabled]="backendStatus !== 'online'"
+        size="large">
+        <ion-icon name="rocket" slot="start"></ion-icon>
+        Iniciar Votação Automática (Playwright)
+      </ion-button>
+      
+      <p class="auto-info" *ngIf="backendStatus === 'online'">
+        <ion-icon name="information-circle" color="primary"></ion-icon>
+        Um navegador Chromium será aberto e controlado automaticamente
+      </p>
+      
+      <div class="offline-instructions" *ngIf="backendStatus === 'offline'">
+        <ion-card color="warning">
+          <ion-card-content>
+            <p><strong>Para usar a automação, inicie o servidor:</strong></p>
+            <code>cd backend && npm install && npm start</code>
+          </ion-card-content>
+        </ion-card>
+      </div>
+    </div>
+
+    <!-- Status durante votação -->
+    <div class="voting-status" *ngIf="isVoting">
+      <ion-card class="automation-card">
+        <ion-card-header>
+          <ion-card-title>
+            <ion-icon name="hardware-chip" color="primary"></ion-icon>
+            Automação em Andamento
+          </ion-card-title>
+        </ion-card-header>
+        <ion-card-content>
+          <div class="automation-status">
+            <ion-spinner name="crescent" color="primary"></ion-spinner>
+            <p>{{statusMessage}}</p>
+          </div>
+          <p class="automation-tip">
+            <ion-icon name="eye" color="medium"></ion-icon>
+            Observe o navegador Chromium que foi aberto - ele está sendo controlado automaticamente
+          </p>
+          <ion-button expand="block" color="danger" fill="outline" (click)="cancelVoting()">
+            <ion-icon name="stop-circle" slot="start"></ion-icon>
+            Cancelar Votação
+          </ion-button>
+        </ion-card-content>
+      </ion-card>
+    </div>
+
+    <ion-card class="instructions-card">
+      <ion-card-header>
+        <ion-card-title>
+          <ion-icon name="information-circle"></ion-icon>
+          Como funciona a Automação
+        </ion-card-title>
+      </ion-card-header>
+      <ion-card-content>
+        <p><strong>Modo 100% Automático com Playwright:</strong></p>
+        <ol>
+          <li><strong>Navegador:</strong> Um Chromium é aberto automaticamente</li>
+          <li><strong>Navegação:</strong> Acessa a página de votação da USP</li>
+          <li><strong>Clique:</strong> Clica em "Vote for This School"</li>
+          <li><strong>Email:</strong> Preenche o email automaticamente</li>
+          <li><strong>Envio:</strong> Clica em "Send Magic Link"</li>
+          <li><strong>Repetição:</strong> Repete para cada email da lista</li>
+        </ol>
+        <p class="tip">
+          <ion-icon name="time" color="warning"></ion-icon>
+          <strong>Delays humanos:</strong> O sistema aguarda entre 5-15 segundos entre cada email para evitar detecção
+        </p>
+      </ion-card-content>
+    </ion-card>
+
+    <!-- Painel de Debug/Logs -->
+    <ion-card class="logs-card">
+      <ion-card-header>
+        <ion-card-title>
+          <ion-icon name="terminal"></ion-icon>
+          Debug Console
+          <ion-badge color="primary" class="log-count">{{logs.length}}</ion-badge>
+        </ion-card-title>
+        <div class="log-controls">
+          <ion-button fill="clear" size="small" (click)="toggleLogs()">
+            <ion-icon [name]="showLogs ? 'chevron-up' : 'chevron-down'"></ion-icon>
+            {{showLogs ? 'Ocultar' : 'Mostrar'}}
+          </ion-button>
+          <ion-button fill="clear" size="small" color="danger" (click)="clearLogs()">
+            <ion-icon name="trash"></ion-icon>
+            Limpar
+          </ion-button>
+        </div>
+      </ion-card-header>
+      <ion-card-content *ngIf="showLogs" class="logs-container">
+        <div class="log-entry" *ngFor="let log of logs" [ngClass]="'log-' + log.type">
+          <span class="log-time">{{log.timestamp | date:'HH:mm:ss.SSS'}}</span>
+          <span class="log-type-badge" [ngClass]="'badge-' + log.type">
+            {{log.type | uppercase}}
+          </span>
+          <span class="log-message">{{log.message}}</span>
+        </div>
+        <div *ngIf="logs.length === 0" class="no-logs">
+          Nenhum log registrado ainda...
+        </div>
+      </ion-card-content>
+    </ion-card>
+  </div>
+
+  <div *ngIf="isVotingComplete" class="complete-container">
+    <div class="success-animation">
+      <ion-icon name="checkmark-circle" color="success" size="large"></ion-icon>
+    </div>
+    
+    <h2>Votação Concluída!</h2>
+    
+    <ion-card>
+      <ion-card-header>
+        <ion-card-title>Resumo da Votação</ion-card-title>
+      </ion-card-header>
+      <ion-card-content>
+        <p>Total de emails processados: {{totalEmails}}</p>
+        <p>Votos enviados com sucesso: {{successfulVotes}}</p>
+        
+        <div class="emails-list">
+          <h4>Emails utilizados:</h4>
+          <ion-list>
+            <ion-item *ngFor="let email of emails; let i = index">
+              <ion-label>{{i + 1}}. {{email}}</ion-label>
+              <ion-icon 
+                slot="end" 
+                [name]="voteResults[i] ? 'checkmark' : 'close'" 
+                [color]="voteResults[i] ? 'success' : 'danger'">
+              </ion-icon>
+            </ion-item>
+          </ion-list>
+        </div>
+      </ion-card-content>
+    </ion-card>
+
+    <ion-button expand="block" (click)="startOver()" class="ion-margin-top">
+      Iniciar Nova Votação
+    </ion-button>
+  </div>
+</ion-content>

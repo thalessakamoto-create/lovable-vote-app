@@ -1,0 +1,56 @@
+<ion-header>
+  <ion-toolbar color="primary">
+    <ion-buttons slot="start">
+      <ion-back-button defaultHref="/home"></ion-back-button>
+    </ion-buttons>
+    <ion-title>Insira os Emails</ion-title>
+  </ion-toolbar>
+</ion-header>
+
+<ion-content class="ion-padding">
+  <div class="instructions">
+    <p>Por favor, insira os {{emailCount}} endereços de email que serão usados para votar:</p>
+  </div>
+
+  <form [formGroup]="emailsForm" (ngSubmit)="submitEmails()">
+    <div *ngFor="let emailControl of emailControls; let i = index" class="email-input">
+      <ion-item>
+        <ion-label position="floating">Email {{i + 1}}</ion-label>
+        <ion-input 
+          type="email" 
+          [formControlName]="'email' + i"
+          placeholder="seuemail@exemplo.com">
+        </ion-input>
+      </ion-item>
+      
+      <div *ngIf="emailsForm.get('email' + i)?.invalid && emailsForm.get('email' + i)?.touched" 
+           class="error-message">
+        Por favor, insira um email válido
+      </div>
+    </div>
+
+    <ion-button 
+      expand="block" 
+      type="submit" 
+      [disabled]="emailsForm.invalid"
+      class="ion-margin-top">
+      Iniciar Votação Automática
+    </ion-button>
+  </form>
+
+  <ion-card *ngIf="emailsForm.valid" class="summary-card">
+    <ion-card-header>
+      <ion-card-title>Resumo</ion-card-title>
+    </ion-card-header>
+    <ion-card-content>
+      <p>Total de emails: {{emailCount}}</p>
+      <p>O app irá:</p>
+      <ol>
+        <li>Acessar a página de votação da USP</li>
+        <li>Clicar em "Vote for This School" para cada email</li>
+        <li>Preencher o campo de email e enviar o magic link</li>
+        <li>Repetir até confirmação de envio para cada email</li>
+      </ol>
+    </ion-card-content>
+  </ion-card>
+</ion-content>

@@ -1,0 +1,45 @@
+<ion-header>
+  <ion-toolbar color="primary">
+    <ion-title>Lovable Vote App</ion-title>
+  </ion-toolbar>
+</ion-header>
+
+<ion-content class="ion-padding">
+  <div class="welcome-container">
+    <h1>Bem-vindo ao App de Votação</h1>
+    <p>Ajude a Universidade de São Paulo a ganhar acesso gratuito ao Lovable!</p>
+    
+    <ion-card>
+      <ion-card-header>
+        <ion-card-title>Como funciona</ion-card-title>
+      </ion-card-header>
+      <ion-card-content>
+        <p>1. Informe quantos emails você tem disponíveis para votar</p>
+        <p>2. Insira os endereços de email</p>
+        <p>3. O app automatizará o processo de votação para cada email</p>
+        <p>4. Confirme os links de votação enviados para cada email</p>
+      </ion-card-content>
+    </ion-card>
+
+    <div class="input-section">
+      <ion-item>
+        <ion-label position="floating">Quantos emails você tem para votar?</ion-label>
+        <ion-input 
+          type="number" 
+          [(ngModel)]="emailCount" 
+          min="1" 
+          max="50"
+          placeholder="Ex: 5">
+        </ion-input>
+      </ion-item>
+      
+      <ion-button 
+        expand="block" 
+        (click)="startVoting()" 
+        [disabled]="!emailCount || emailCount < 1"
+        class="ion-margin-top">
+        Começar Votação
+      </ion-button>
+    </div>
+  </div>
+</ion-content>

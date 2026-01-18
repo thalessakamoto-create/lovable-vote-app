@@ -1,0 +1,7 @@
+{
+  "name": "lovable-vote-app",
+  "integrations": {
+    "capacitor": {}
+  },
+  "type": "angular"
+}
